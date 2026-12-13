@@ -1,0 +1,1021 @@
+{
+  "info": {
+    "name": "DALILA Scarves API (Unified RBAC Collection)",
+    "description": "Single unified Postman collection for DALILA Scarves (Laravel 13) organized by access level: 1. Public (Guest), 2. Customer (User), and 3. Admin (Full Access).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "customer_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Public (Guest)",
+      "auth": { "type": "noauth" },
+      "item": [
+        {
+          "name": "Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('customer_token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laila Ahmed\",\n  \"email\": \"laila.ahmed@example.com\",\n  \"phone\": \"+20 100 111 2233\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"city\": \"Mansoura\",\n  \"address\": \"El Mashaya St\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Customer Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('customer_token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"mariam.hassan@example.com\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.success && json.data && json.data.token) {",
+                  "  pm.collectionVariables.set('admin_token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@dalila.com\",\n  \"password\": \"password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/admin/login"
+          }
+        },
+        {
+          "name": "Browse Categories",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/categories"
+          }
+        },
+        {
+          "name": "Show Category",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/categories/1"
+          }
+        },
+        {
+          "name": "Browse Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/api/products?per_page=15",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "per_page", "value": "15" },
+                { "key": "category_id", "value": "1", "disabled": true },
+                { "key": "search", "value": "chiffon", "disabled": true },
+                { "key": "is_best_seller", "value": "1", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Show Product",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/products/1"
+          }
+        },
+        {
+          "name": "Browse Articles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/articles"
+          }
+        },
+        {
+          "name": "Show Article",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/articles/1"
+          }
+        },
+        {
+          "name": "Contact Us (Submit Message)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nada Samir\",\n  \"email\": \"nada.samir@example.com\",\n  \"phone\": \"+20 106 543 2109\",\n  \"subject\": \"Order Delivery Timeframe\",\n  \"message\": \"How many business days does shipping to Alexandria take?\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/contact-messages"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Customer (User)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{customer_token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Profile",
+          "item": [
+            {
+              "name": "Get My Profile (/api/auth/me)",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/auth/me"
+              }
+            },
+            {
+              "name": "Get User (/api/user)",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/user"
+              }
+            },
+            {
+              "name": "Update Profile (with Avatar & Cover Photo)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "_method", "value": "PUT", "type": "text" },
+                    { "key": "name", "value": "Mariam Hassan", "type": "text" },
+                    { "key": "phone", "value": "+20 101 234 5678", "type": "text" },
+                    { "key": "city", "value": "Mansoura", "type": "text" },
+                    { "key": "address", "value": "El Gomhoria St, Building 14", "type": "text" },
+                    { "key": "avatar", "type": "file", "src": [] },
+                    { "key": "cover_photo", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/auth/profile"
+              }
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/auth/logout"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cart",
+          "item": [
+            {
+              "name": "List My Cart Items",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/cart-items"
+              }
+            },
+            {
+              "name": "Show Cart Item",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/cart-items/1"
+              }
+            },
+            {
+              "name": "Add to Cart",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_id\": 1,\n  \"selected_color\": \"#1E564E\",\n  \"quantity\": 2\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/cart-items"
+              }
+            },
+            {
+              "name": "Update Cart Item",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"quantity\": 3\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/cart-items/1"
+              }
+            },
+            {
+              "name": "Remove Cart Item",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/cart-items/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wishlist",
+          "item": [
+            {
+              "name": "List My Wishlist",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/wishlists"
+              }
+            },
+            {
+              "name": "Show Wishlist Item",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/wishlists/1"
+              }
+            },
+            {
+              "name": "Add to Wishlist",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_id\": 2\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/wishlists"
+              }
+            },
+            {
+              "name": "Update Wishlist Item",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_id\": 3\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/wishlists/1"
+              }
+            },
+            {
+              "name": "Remove Wishlist Item",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/wishlists/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Checkout & My Orders",
+          "item": [
+            {
+              "name": "Validate Coupon",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"DALILA10\",\n  \"subtotal\": 640\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/coupons/validate"
+              }
+            },
+            {
+              "name": "Place Order (Checkout)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"coupon_code\": \"DALILA10\",\n  \"shipping_cost\": 50,\n  \"payment_method\": \"cash_on_delivery\",\n  \"shipping_address\": \"El Gomhoria St, Mansoura\",\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 2,\n      \"selected_color\": \"#1E564E\"\n    }\n  ]\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/orders"
+              }
+            },
+            {
+              "name": "My Orders",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/orders"
+              }
+            },
+            {
+              "name": "Show My Order",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/orders/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "My Notifications",
+          "item": [
+            {
+              "name": "List My Notifications",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/notifications"
+              }
+            },
+            {
+              "name": "Show My Notification",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/notifications/1"
+              }
+            },
+            {
+              "name": "Mark Notification Read",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_read\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/notifications/1"
+              }
+            },
+            {
+              "name": "Mark All My Notifications Read",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/notifications/mark-all-read"
+              }
+            },
+            {
+              "name": "Delete My Notification",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/notifications/1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Admin (Full Access)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{admin_token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Dashboard & Profile",
+          "item": [
+            {
+              "name": "Dashboard KPIs",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/dashboard"
+              }
+            },
+            {
+              "name": "Admin Me (/api/admin/me)",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/me"
+              }
+            },
+            {
+              "name": "Get Admin Profile",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/profile"
+              }
+            },
+            {
+              "name": "Update Admin Profile (with Avatar & Cover Photo)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "_method", "value": "PUT", "type": "text" },
+                    { "key": "name", "value": "Asmaa Kandil", "type": "text" },
+                    { "key": "job_role", "value": "Store Manager - General & Executive", "type": "text" },
+                    { "key": "phone", "value": "+20 100 555 0101", "type": "text" },
+                    { "key": "city", "value": "Mansoura", "type": "text" },
+                    { "key": "address", "value": "Hay Elgam3a", "type": "text" },
+                    { "key": "avatar", "type": "file", "src": [] },
+                    { "key": "cover_photo", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/profile"
+              }
+            },
+            {
+              "name": "Admin Logout",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/logout"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categories CRUD",
+          "item": [
+            {
+              "name": "List Categories",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/categories"
+              }
+            },
+            {
+              "name": "Show Category",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/categories/1"
+              }
+            },
+            {
+              "name": "Create Category (with Image)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "name", "value": "Modal Silk", "type": "text" },
+                    { "key": "subtitle", "value": "Soft & Drapey", "type": "text" },
+                    { "key": "brand", "value": "DALILA", "type": "text" },
+                    { "key": "description", "value": "Ultra-soft modal silk scarves for daily elegance.", "type": "text" },
+                    { "key": "is_visible", "value": "1", "type": "text" },
+                    { "key": "is_best_seller", "value": "1", "type": "text" },
+                    { "key": "is_draft", "value": "0", "type": "text" },
+                    { "key": "image", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/categories"
+              }
+            },
+            {
+              "name": "Update Category (with Image)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "_method", "value": "PUT", "type": "text" },
+                    { "key": "name", "value": "Chiffon Deluxe", "type": "text" },
+                    { "key": "subtitle", "value": "Light & Flowy", "type": "text" },
+                    { "key": "is_visible", "value": "1", "type": "text" },
+                    { "key": "image", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/categories/1"
+              }
+            },
+            {
+              "name": "Delete Category",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/categories/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products CRUD",
+          "item": [
+            {
+              "name": "List Products",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/products"
+              }
+            },
+            {
+              "name": "Show Product",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/products/1"
+              }
+            },
+            {
+              "name": "Create Product (with Images)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "category_id", "value": "1", "type": "text" },
+                    { "key": "sku", "value": "021299", "type": "text" },
+                    { "key": "name", "value": "Sage Whisper Crepe Chiffon", "type": "text" },
+                    { "key": "brand", "value": "DALILA", "type": "text" },
+                    { "key": "description", "value": "Lightweight breathable crepe chiffon hijab.", "type": "text" },
+                    { "key": "price", "value": "330.00", "type": "text" },
+                    { "key": "discount_percentage", "value": "10", "type": "text" },
+                    { "key": "stock_quantity", "value": "35", "type": "text" },
+                    { "key": "stock_status", "value": "available", "type": "text" },
+                    { "key": "colors", "value": "[\"#1E564E\",\"#D6C5B3\",\"#3A3A3A\"]", "type": "text" },
+                    { "key": "is_visible", "value": "1", "type": "text" },
+                    { "key": "is_best_seller", "value": "1", "type": "text" },
+                    { "key": "is_draft", "value": "0", "type": "text" },
+                    { "key": "image", "type": "file", "src": [] },
+                    { "key": "images[]", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/products"
+              }
+            },
+            {
+              "name": "Update Product (with Images)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "_method", "value": "PUT", "type": "text" },
+                    { "key": "name", "value": "Emerald Mist Crepe Chiffon Hijab", "type": "text" },
+                    { "key": "price", "value": "345.00", "type": "text" },
+                    { "key": "stock_quantity", "value": "40", "type": "text" },
+                    { "key": "colors", "value": "[\"#1E564E\",\"#D6C5B3\"]", "type": "text" },
+                    { "key": "image", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/products/1"
+              }
+            },
+            {
+              "name": "Delete Product",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/products/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orders CRUD",
+          "item": [
+            {
+              "name": "List Orders",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/orders"
+              }
+            },
+            {
+              "name": "Show Order",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/orders/1"
+              }
+            },
+            {
+              "name": "Create Order",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 2,\n  \"coupon_code\": \"DALILA10\",\n  \"shipping_cost\": 50,\n  \"payment_method\": \"cash_on_delivery\",\n  \"shipping_address\": \"El Gomhoria St, Mansoura\",\n  \"items\": [\n    {\n      \"product_id\": 1,\n      \"quantity\": 2,\n      \"selected_color\": \"#1E564E\"\n    }\n  ]\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/admin/orders"
+              }
+            },
+            {
+              "name": "Update Order Status",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"shipped\",\n  \"payment_status\": \"paid\"\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/admin/orders/1"
+              }
+            },
+            {
+              "name": "Delete Order",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/orders/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customers CRUD",
+          "item": [
+            {
+              "name": "List Customers",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/customers"
+              }
+            },
+            {
+              "name": "Show Customer",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/customers/2"
+              }
+            },
+            {
+              "name": "Create Customer (with Avatar & Cover)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "name", "value": "Aya Mostafa", "type": "text" },
+                    { "key": "email", "value": "aya.mostafa@example.com", "type": "text" },
+                    { "key": "phone", "value": "+20 100 987 6543", "type": "text" },
+                    { "key": "password", "value": "password123", "type": "text" },
+                    { "key": "city", "value": "Cairo", "type": "text" },
+                    { "key": "address", "value": "Maadi, St 9", "type": "text" },
+                    { "key": "is_active", "value": "1", "type": "text" },
+                    { "key": "avatar", "type": "file", "src": [] },
+                    { "key": "cover_photo", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/customers"
+              }
+            },
+            {
+              "name": "Update Customer (with Avatar)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "_method", "value": "PUT", "type": "text" },
+                    { "key": "name", "value": "Mariam Hassan", "type": "text" },
+                    { "key": "city", "value": "Mansoura", "type": "text" },
+                    { "key": "is_active", "value": "1", "type": "text" },
+                    { "key": "avatar", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/customers/2"
+              }
+            },
+            {
+              "name": "Delete Customer",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/customers/2"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Coupons CRUD",
+          "item": [
+            {
+              "name": "List Coupons",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/coupons"
+              }
+            },
+            {
+              "name": "Show Coupon",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/coupons/1"
+              }
+            },
+            {
+              "name": "Create Coupon",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"code\": \"WINTER15\",\n  \"type\": \"percentage\",\n  \"value\": 15,\n  \"min_order_amount\": 350,\n  \"usage_limit\": 100,\n  \"expires_at\": \"2027-03-01 23:59:59\",\n  \"is_active\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/admin/coupons"
+              }
+            },
+            {
+              "name": "Update Coupon",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"value\": 20,\n  \"is_active\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/admin/coupons/1"
+              }
+            },
+            {
+              "name": "Delete Coupon",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/coupons/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notifications CRUD",
+          "item": [
+            {
+              "name": "List Notifications",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/notifications"
+              }
+            },
+            {
+              "name": "Show Notification",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/notifications/1"
+              }
+            },
+            {
+              "name": "Create Notification",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1,\n  \"order_id\": 1,\n  \"type\": \"system\",\n  \"title\": \"Inventory Check Complete\",\n  \"message\": \"All Chiffon SKUs reconciled cleanly.\",\n  \"is_read\": false\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/admin/notifications"
+              }
+            },
+            {
+              "name": "Update Notification",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_read\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/admin/notifications/1"
+              }
+            },
+            {
+              "name": "Mark All Admin Notifications Read",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/notifications/mark-all-read"
+              }
+            },
+            {
+              "name": "Delete Notification",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/notifications/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Articles CRUD",
+          "item": [
+            {
+              "name": "List Articles",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/articles"
+              }
+            },
+            {
+              "name": "Show Article",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/articles/1"
+              }
+            },
+            {
+              "name": "Create Article (with Cover Image)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "title", "value": "Matching Hijab Shades with Neutral Outfits", "type": "text" },
+                    { "key": "category_tag", "value": "Styling Guide", "type": "text" },
+                    { "key": "excerpt", "value": "Build a capsule wardrobe around sand, olive, and emerald hues.", "type": "text" },
+                    { "key": "content", "value": "<p>Neutral palettes shine when paired with rich earthy scarf tones.</p>", "type": "text" },
+                    { "key": "is_published", "value": "1", "type": "text" },
+                    { "key": "cover_image", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/articles"
+              }
+            },
+            {
+              "name": "Update Article (with Cover Image)",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    { "key": "_method", "value": "PUT", "type": "text" },
+                    { "key": "title", "value": "How to Choose the Right Scarf Fabric", "type": "text" },
+                    { "key": "is_published", "value": "1", "type": "text" },
+                    { "key": "cover_image", "type": "file", "src": [] }
+                  ]
+                },
+                "url": "{{base_url}}/api/admin/articles/1"
+              }
+            },
+            {
+              "name": "Delete Article",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/articles/1"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Contact Messages Inbox",
+          "item": [
+            {
+              "name": "List Contact Messages",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/contact-messages"
+              }
+            },
+            {
+              "name": "Show Contact Message",
+              "request": {
+                "method": "GET",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/contact-messages/1"
+              }
+            },
+            {
+              "name": "Update Contact Message (Mark Read)",
+              "request": {
+                "method": "PUT",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_read\": true\n}",
+                  "options": { "raw": { "language": "json" } }
+                },
+                "url": "{{base_url}}/api/admin/contact-messages/1"
+              }
+            },
+            {
+              "name": "Delete Contact Message",
+              "request": {
+                "method": "DELETE",
+                "header": [{ "key": "Accept", "value": "application/json" }],
+                "url": "{{base_url}}/api/admin/contact-messages/1"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
