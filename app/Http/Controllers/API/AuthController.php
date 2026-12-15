@@ -57,7 +57,8 @@ class AuthController extends BaseApiController
     {
         $validated = $request->validated();
 
-        $user = User::where('email', $validated['email'])->first();
+        $email = strtolower(trim($validated['email']));
+        $user = User::where('email', $email)->first();
 
         if (! $user || ! $user->password || ! Hash::check($validated['password'], $user->password)) {
             return $this->errorResponse('Invalid email or password.', 401);
@@ -193,8 +194,11 @@ class AuthController extends BaseApiController
         $email = strtolower(trim((string) $googleUser->getEmail()));
         $name = trim((string) ($googleUser->getName() ?: $googleUser->getNickname() ?: 'DALILA Guest'));
         $avatar = $googleUser->getAvatar() ?: null;
+        $rawGoogleProfile = is_array($googleUser->user ?? null) ? $googleUser->user : [];
+        $emailVerifiedFlag = $rawGoogleProfile['email_verified'] ?? $rawGoogleProfile['verified_email'] ?? true;
+        $isEmailVerified = filter_var($emailVerifiedFlag, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
 
-        if ($googleId === '' || $email === '') {
+        if ($googleId === '' || $email === '' || ! $isEmailVerified) {
             $message = 'Google did not provide a verified email address for this account.';
 
             return $request->expectsJson()
@@ -291,7 +295,7 @@ class AuthController extends BaseApiController
         $email = strtolower(trim($validated['email']));
 
         $targetUser = User::where('email', $email)->first();
-        if ($targetUser && ! $targetUser->is_active) {
+        if ($targetUser && ! $targetUser->is_active && Password::tokenExists($targetUser, $validated['token'])) {
             return $this->errorResponse('Your account has been deactivated.', 403);
         }
 

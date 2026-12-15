@@ -5,33 +5,53 @@ namespace App\Http\Controllers\Concerns;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 trait HandlesMediaAndCache
 {
     protected const CACHE_TTL_MINUTES = 15;
 
     /**
-     * Save an uploaded image to public/img/<folder>/ with a unique filename.
+     * Save an uploaded image to public/img/<folder>/ after validating real image MIME and binary dimensions.
      */
     protected function saveUploadedImage(UploadedFile $image, string $folder): string
     {
-        $directory = public_path("img/{$folder}");
+        $safeFolder = trim((string) preg_replace('/[^a-zA-Z0-9_-]/', '', $folder), '_-');
+        if ($safeFolder === '') {
+            $safeFolder = 'uploads';
+        }
+
+        $allowedMimes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+
+        $mime = strtolower((string) $image->getMimeType());
+        $realPath = $image->getRealPath();
+        $imageInfo = $realPath ? @getimagesize($realPath) : false;
+
+        if (! isset($allowedMimes[$mime]) || $imageInfo === false) {
+            throw ValidationException::withMessages([
+                'image' => ['Uploaded file must be a valid JPEG, PNG, GIF, or WEBP image.'],
+            ]);
+        }
+
+        $directory = public_path("img/{$safeFolder}");
 
         if (! is_dir($directory)) {
             mkdir($directory, 0755, true);
         }
 
-        $filename = rand(1, 10000).'_'.time().'.'.$image->extension();
-        while (file_exists($directory.DIRECTORY_SEPARATOR.$filename)) {
-            $filename = rand(1, 10000).'_'.time().'.'.$image->extension();
-        }
+        $filename = Str::uuid()->toString().'.'.$allowedMimes[$mime];
         $image->move($directory, $filename);
 
-        return "img/{$folder}/{$filename}";
+        return "img/{$safeFolder}/{$filename}";
     }
 
     /**
-     * Delete an existing image file from disk if it exists under public/.
+     * Delete an existing image file safely if and only if it resolves inside public/img/.
      */
     protected function deletePublicFile(?string $relativePath): void
     {
@@ -39,10 +59,16 @@ trait HandlesMediaAndCache
             return;
         }
 
-        $fullPath = public_path(ltrim($relativePath, '/\\'));
+        $normalized = ltrim(str_replace('\\', '/', $relativePath), '/');
+        if (str_contains($normalized, '..')) {
+            return;
+        }
 
-        if (file_exists($fullPath) && is_file($fullPath)) {
-            @unlink($fullPath);
+        $baseDir = realpath(public_path('img'));
+        $targetPath = realpath(public_path($normalized));
+
+        if ($baseDir && $targetPath && str_starts_with($targetPath, $baseDir.DIRECTORY_SEPARATOR) && is_file($targetPath)) {
+            @unlink($targetPath);
         }
     }
 

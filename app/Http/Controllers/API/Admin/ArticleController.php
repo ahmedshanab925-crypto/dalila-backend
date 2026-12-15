@@ -59,12 +59,14 @@ class ArticleController extends BaseApiController
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:articles,slug'],
             'category_tag' => ['required', 'string', 'max:100'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'mimetypes:image/jpeg,image/png,image/gif,image/webp', 'max:2048'],
             'excerpt' => ['required', 'string'],
             'content' => ['required', 'string'],
             'is_published' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ]);
+
+        $validated['content'] = Article::sanitizeHtml($validated['content']);
 
         $validated['author_id'] = $validated['author_id'] ?? $request->user()->id;
         $validated['slug'] = $this->resolveUniqueSlug(Article::class, $validated['title'], $validated['slug'] ?? null);
@@ -101,12 +103,16 @@ class ArticleController extends BaseApiController
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('articles', 'slug')->ignore($article->id)],
             'category_tag' => ['sometimes', 'required', 'string', 'max:100'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'mimetypes:image/jpeg,image/png,image/gif,image/webp', 'max:2048'],
             'excerpt' => ['sometimes', 'required', 'string'],
             'content' => ['sometimes', 'required', 'string'],
             'is_published' => ['sometimes', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ]);
+
+        if (array_key_exists('content', $validated)) {
+            $validated['content'] = Article::sanitizeHtml($validated['content']);
+        }
 
         if (array_key_exists('slug', $validated) || array_key_exists('title', $validated)) {
             $sourceTitle = $validated['title'] ?? $article->title;

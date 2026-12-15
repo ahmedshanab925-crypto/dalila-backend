@@ -20,7 +20,8 @@ class AdminAuthController extends BaseApiController
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('email', $validated['email'])->first();
+        $email = strtolower(trim($validated['email']));
+        $user = User::where('email', $email)->first();
 
         if (! $user || ! $user->password || ! Hash::check($validated['password'], $user->password)) {
             return $this->errorResponse('Invalid admin credentials.', 401);

@@ -38,6 +38,10 @@ class CouponController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
+        if ($validated['type'] === 'percentage' && (float) $validated['value'] > 100) {
+            return back()->withInput()->withErrors(['value' => 'Percentage coupon value cannot exceed 100%.']);
+        }
+
         $validated['is_active'] = $request->boolean('is_active');
         Coupon::create($validated);
         $this->invalidateResourceCache('coupons', 'dashboard');
@@ -76,6 +80,10 @@ class CouponController extends Controller
             'expires_at' => ['nullable', 'date'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        if ($validated['type'] === 'percentage' && (float) $validated['value'] > 100) {
+            return back()->withInput()->withErrors(['value' => 'Percentage coupon value cannot exceed 100%.']);
+        }
 
         $validated['is_active'] = $request->boolean('is_active');
         $coupon->update($validated);

@@ -63,7 +63,7 @@ Route::middleware('throttle:api')->group(function (): void {
         Route::match(['put', 'patch'], '/auth/profile', [AuthController::class, 'updateProfile']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-        Route::post('/coupons/validate', [CouponController::class, 'validateCode']);
+        Route::post('/coupons/validate', [CouponController::class, 'validateCode'])->middleware('throttle:coupon');
         Route::apiResource('orders', OrderController::class)->only(['index', 'show', 'store']);
         Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead']);
         Route::apiResource('notifications', NotificationController::class)->only(['index', 'show', 'update', 'destroy']);

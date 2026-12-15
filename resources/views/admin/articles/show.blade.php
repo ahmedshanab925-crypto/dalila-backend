@@ -29,7 +29,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E3DFD7] shadow-[0_6px_24px_rgba(15,84,77,0.05)] p-6 space-y-4">
             <p class="text-sm font-semibold text-[#2C4A44] leading-relaxed">{{ $article->excerpt }}</p>
-            <div class="prose prose-sm max-w-none text-[#4A5A55] border-t border-[#EFECE4] pt-4 space-y-3">{!! $article->content !!}</div>
+            <div class="prose prose-sm max-w-none text-[#4A5A55] border-t border-[#EFECE4] pt-4 space-y-3">{!! $article->safe_content !!}</div>
         </div>
 
         <div class="lg:col-span-4 space-y-5">

@@ -28,11 +28,13 @@ class ArticleController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:articles,slug'],
             'category_tag' => ['required', 'string', 'max:100'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'mimetypes:image/jpeg,image/png,image/gif,image/webp', 'max:2048'],
             'excerpt' => ['required', 'string'],
             'content' => ['required', 'string'],
             'is_published' => ['sometimes', 'boolean'],
         ]);
+
+        $validated['content'] = Article::sanitizeHtml($validated['content']);
 
         $validated['author_id'] = $request->user()->id;
         $validated['slug'] = $this->resolveUniqueSlug(Article::class, $validated['title'], $validated['slug'] ?? null);
@@ -73,11 +75,13 @@ class ArticleController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', Rule::unique('articles', 'slug')->ignore($article->id)],
             'category_tag' => ['required', 'string', 'max:100'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'cover_image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'mimetypes:image/jpeg,image/png,image/gif,image/webp', 'max:2048'],
             'excerpt' => ['required', 'string'],
             'content' => ['required', 'string'],
             'is_published' => ['sometimes', 'boolean'],
         ]);
+
+        $validated['content'] = Article::sanitizeHtml($validated['content']);
 
         $validated['slug'] = $this->resolveUniqueSlug(Article::class, $validated['title'], $validated['slug'] ?? $article->slug, $article->id);
         $validated['is_published'] = $request->boolean('is_published');

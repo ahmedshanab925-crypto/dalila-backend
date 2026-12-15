@@ -61,7 +61,7 @@ class ProductController extends Controller
             'is_visible' => ['sometimes', 'boolean'],
             'is_best_seller' => ['sometimes', 'boolean'],
             'is_draft' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'mimetypes:image/jpeg,image/png,image/gif,image/webp', 'max:2048'],
         ]);
 
         $validated['slug'] = $this->resolveUniqueSlug(Product::class, $validated['name'], $validated['slug'] ?? null);
@@ -125,7 +125,7 @@ class ProductController extends Controller
             'is_visible' => ['sometimes', 'boolean'],
             'is_best_seller' => ['sometimes', 'boolean'],
             'is_draft' => ['sometimes', 'boolean'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'mimetypes:image/jpeg,image/png,image/gif,image/webp', 'max:2048'],
         ]);
 
         $validated['slug'] = $this->resolveUniqueSlug(Product::class, $validated['name'], $validated['slug'] ?? $product->slug, $product->id);
